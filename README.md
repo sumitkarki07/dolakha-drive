@@ -23,6 +23,10 @@ Production build: `npm run build`, then `npm run preview`.
 | Phone | On-screen steering wheel and pedals, or tilt steering from the menu |
 | Gamepad | Stick and triggers |
 
+## Website
+
+Every push to `main` runs the unit tests, builds the game and updates https://sumitkarki07.github.io/dolakha-drive/ (`.github/workflows/website.yml`). This needs GitHub Pages switched on once: Settings, Pages, Source: GitHub Actions. After the first load the game also works offline and can be installed from the browser menu.
+
 ## What is real and what is not
 
 | Real | Invented |
