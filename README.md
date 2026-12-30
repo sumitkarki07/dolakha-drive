@@ -31,12 +31,15 @@ Production build: `npm run build`, then `npm run preview`.
 | Mix of bare brick, white plaster and blue or red tin, matched by eye to photos and videos of Charikot, Jiri, Mainapokhari and Dolakha Bazar | Colour and height of any single house |
 | Look of the Jiri Technical School gate and Buddha Park (simplified) | Their exact size and the direction they face |
 | Look of the Kalinchowk summit shrine and the Tripura Sundari temple (simplified, from drone footage) | Exact number and place of tridents and flags. Which mapped building is Tripura Sundari is a best match |
+| Front of Hotel Gyabila in Jiri, at its mapped building | Its sides and back |
+| Look of the Tenzing Hillary park in Jiri | Its position: the map does not have it, so it stands on a free spot near the school |
+| Yellow edge lines, black and white posts and triangle signs, as in a truck driver's Jiri trip video | Where each post and sign stands |
 | Terrain height (30 m grid) | Which generic shop is where |
 | Position, size and direction of 65,927 buildings | People, animals, haat stalls |
 | Names and rough position of 134 hotels, shops, schools and offices | The look of those boards |
 | Line and stations of the Kalinchowk cable car, Jiri airstrip and bus park | Cable car towers and cabins |
 
-Photos in public news articles ([Jiri](https://english.onlinekhabar.com/jiri-nepal-switzerland-travel.html), [Dolakha](https://english.onlinekhabar.com/dolakha-a-village-town-that-never-tires-to-lure-visitors.html)) were used only as reference. Public preview frames of YouTube videos were used the same way: [Mainapokhari 1](https://www.youtube.com/watch?v=Iwkg_sBCor0), [Mainapokhari 2](https://www.youtube.com/watch?v=_nOID-f-of0), [Dolakha Bazar](https://www.youtube.com/watch?v=QwEVifttgIo), [Kalinchowk](https://www.youtube.com/watch?v=lpoqfycidZ4), [road trip](https://www.youtube.com/watch?v=NY3cOirNY5Q). None are copied into this repository.
+Photos in public news articles ([Jiri](https://english.onlinekhabar.com/jiri-nepal-switzerland-travel.html), [Dolakha](https://english.onlinekhabar.com/dolakha-a-village-town-that-never-tires-to-lure-visitors.html)) were used only as reference. Public preview frames of YouTube videos were used the same way: [Mainapokhari 1](https://www.youtube.com/watch?v=Iwkg_sBCor0), [Mainapokhari 2](https://www.youtube.com/watch?v=_nOID-f-of0), [Dolakha Bazar](https://www.youtube.com/watch?v=QwEVifttgIo), [Kalinchowk](https://www.youtube.com/watch?v=lpoqfycidZ4), [road trip](https://www.youtube.com/watch?v=NY3cOirNY5Q), [Jiri from above](https://www.youtube.com/watch?v=5jfKdP2Wc9s), [Jiri town](https://www.youtube.com/watch?v=8c1R2HSZ1dU), [Hotel Gyabila and the park](https://www.youtube.com/watch?v=i1m6C8d6l24), [Jiri Khola drone](https://www.youtube.com/watch?v=ci3LH_t5NjE), [truck trip to Jiri](https://www.youtube.com/watch?v=5QNo5ql9EFQ). None are copied into this repository.
 
 `docs/maps/` holds a check of Jiri against the map source and a satellite photo.
 

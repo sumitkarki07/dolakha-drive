@@ -63,7 +63,7 @@ function roads(x0, z0, size, level, gridY) {
   for (const i of [...seen].sort((u, v) => edges[pe[v]].c - edges[pe[u]].c || u - v)) {    // minor roads first, highway drawn on top
     const e = edges[pe[i]], t0 = tangent(i), t1 = tangent(i + 1), hw = e.w / 2, L = (i - e.first) * 10;
     if (e.river) {
-      const v = wp.length / 3, w = hw + 1.2; for (const [k, t, l] of [[i, t0, L * 1.6], [i + 1, t1, L * 1.6 + 16]]) for (const q of [-1, 0, 1]) { wp.push(px[k] - t[1] * w * q - x0, ph[k] + (e.w > 20 ? 1.1 : .55), pz[k] + t[0] * w * q - z0); wa.push(q, l, w, (ph[i] - ph[i + 1]) / 16); }
+      const v = wp.length / 3, w = hw + 2.2; for (const [k, t, l] of [[i, t0, L * 1.6], [i + 1, t1, L * 1.6 + 16]]) for (const q of [-1, 0, 1]) { wp.push(px[k] - t[1] * w * q - x0, ph[k] + (e.w > 20 ? 1.1 : .55), pz[k] + t[0] * w * q - z0); wa.push(q, l, w, (ph[i] - ph[i + 1]) / 16); }
       for (const q of [0, 1]) wi.push(v + q, v + q + 1, v + q + 3, v + q + 1, v + q + 4, v + q + 3); continue;
     }
     const major = e.c <= 1, sub = level <= 1 ? 3 : 1, X = [-hw - .9, -hw, 0, hw, hw + .9], row0 = p.length / 3, bridge = pb[i] || pb[i + 1];
@@ -77,8 +77,9 @@ function roads(x0, z0, size, level, gridY) {
     if (bridge) deck(st, i, t0, t1, hw, x0, z0, e, bridges);
     const slot = i - e.first;
     if (level <= 1 && !bridge) {
-      // white kilometre-style bollards on the drop side of highways, dry-stone parapets on village roads
-      if (e.c <= 2) for (let k = 0; k < 2; k++) for (const sd of [-1, 1]) { const t = k / 2, x = lerp(px[i], px[i + 1], t) - lerp(t0[1], t1[1], t) * (hw + .8) * sd, z = lerp(pz[i], pz[i + 1], t) + lerp(t0[0], t1[0], t) * (hw + .8) * sd, y = lerp(ph[i], ph[i + 1], t), g = W.height(x - t0[1] * 7 * sd, z + t0[0] * 7 * sd); const qq = W.nearest(x, z, false, true); if (y - g > 2.6 && qq.e > .55) { box(st, x - x0, y - .3, z - z0, .22, .72, .22, 0, [235, 232, 224, 12]); box(st, x - x0, y + .42, z - z0, .23, .2, .23, 0, [168, 38, 30, 21]); } }
+      // black and white guard posts on the drop side, and warning signs before bends and steep parts
+      if (e.c <= 2) for (let k = 0; k < 2; k++) for (const sd of [-1, 1]) { const t = k / 2, x = lerp(px[i], px[i + 1], t) - lerp(t0[1], t1[1], t) * (hw + .8) * sd, z = lerp(pz[i], pz[i + 1], t) + lerp(t0[0], t1[0], t) * (hw + .8) * sd, y = lerp(ph[i], ph[i + 1], t), g = W.height(x - t0[1] * 7 * sd, z + t0[0] * 7 * sd); const qq = W.nearest(x, z, false, true); if (y - g > 2 && qq.e > .55) { box(st, x - x0, y - .3, z - z0, .2, 1.25, .2, 0, [236, 234, 226, 12]); box(st, x - x0, y + .02, z - z0, .21, .24, .21, 0, [26, 26, 28, 21]); box(st, x - x0, y + .5, z - z0, .21, .22, .21, 0, [26, 26, 28, 21]); box(st, x - x0, y + .78, z - z0, .22, .08, .1, 0, [190, 30, 26, 21]); } }
+      if (major) for (const sd of [1, -1]) { const on = j => { if (j - 7 < e.first || j + 7 > e.first + e.n - 1) return 0; const u = tangent(j + 2 * sd), v = tangent(j + 6 * sd), k = (u[0] * v[1] - u[1] * v[0]) * sd * sd; if (u[0] * v[0] + u[1] * v[1] < .5) return k > 0 ? 1 : -1; return Math.abs(ph[j + 6 * sd] - ph[j]) > 5 ? 2 : 0; }, k = on(i); if (k && !on(i - sd) && !on(i - 2 * sd)) warn(st, i, t0, sd, hw, k, x0, z0); }
       // power line on wooden/steel poles
       if (e.c <= 4 && e.len > 90 && slot % 4 === 1) {
         const pole = j => { const t = tangent(j), sd = hash2(e.id, 5) < .5 ? -1 : 1, x = px[j] - t[1] * (hw + 1.9) * sd, z = pz[j] + t[0] * (hw + 1.9) * sd; return [x, W.height(x, z), z, t]; };
@@ -90,6 +91,14 @@ function roads(x0, z0, size, level, gridY) {
     }
   }
   return { struct: st, road: idx.length ? { p: new Float32Array(p), a: new Float32Array(a), n: new Int8Array(nr), i: new Uint32Array(idx) } : null, water: wi.length ? { p: new Float32Array(wp), a: new Float32Array(wa), i: new Uint32Array(wi) } : null, wires: wires.length ? new Float32Array(wires) : null };
+}
+/** Red triangle on a black and white pole, on the driver's left. kind: 2 steep, 1 / -1 bend right / left. */
+function warn(b, i, t, sd, hw, kind, x0, z0) {
+  const fx = t[0] * sd, fz = t[1] * sd, X = W.px[i] + fz * (hw + 1.5), Z = W.pz[i] - fx * (hw + 1.5); if (W.nearest(X, Z, false, true).e < .9) return; const y = W.height(X, Z), r = Math.atan2(fz, fx) + Math.PI / 2;
+  for (let k = 0; k < 5; k++) box(b, X - x0, y - .3 + k * .46, Z - z0, .09, .46, .09, r, k % 2 ? [238, 236, 230, 21] : [24, 24, 26, 21]);
+  const P = (u, h, o) => [X - x0 - fz * u - fx * (.06 + o), y + 2 + h, Z - z0 + fx * u - fz * (.06 + o)], N = [-fx, 0, -fz], T = (A, o, c) => { const a = A.map(q => P(q[0], q[1], o)); b.tri(a[0], a[1], a[2], N, [0, 0, 1, 0, .5, 1], c); };
+  { const a = [P(-.47, 0, -.04), P(.47, 0, -.04), P(0, .82, -.04)]; b.tri(a[1], a[0], a[2], [fx, 0, fz], [0, 0, 1, 0, .5, 1], [140, 142, 144, 21]); } T([[-.47, 0], [.47, 0], [0, .82]], 0, [190, 26, 32, 21]); T([[-.32, .085], [.32, .085], [0, .645]], .012, [244, 242, 236, 21]);
+  const K = [22, 22, 24, 21]; if (kind === 2) T([[-.2, .12], [.2, .12], [.2, .29]], .024, K); else { const q = (u0, h0, u1, h1, w) => b.quad(P(u0 - w, h0, .024), P(u0 + w, h0, .024), P(u1 + w, h1, .024), P(u1 - w, h1, .024), N, [0, 0, 1, 0, 1, 1, 0, 1], K); q(-.05 * kind, .12, -.05 * kind, .27, .028); q(-.05 * kind, .26, .06 * kind, .36, .03); T(kind > 0 ? [[.01, .4], [.05, .29], [.14, .43]] : [[-.05, .29], [-.01, .4], [-.14, .43]], .024, K); }
 }
 function deck(b, i, t0, t1, hw, x0, z0) {
   const { px, pz, ph } = W, w = hw + .5, A = (q, h) => [px[i] - t0[1] * q - x0, ph[i] + h, pz[i] + t0[0] * q - z0], B = (q, h) => [px[i + 1] - t1[1] * q - x0, ph[i + 1] + h, pz[i + 1] + t1[0] * q - z0], C = [168, 164, 156, 12], n = [-t0[1], 0, t0[0]], m = [t0[1], 0, -t0[0]], uv = [0, 0, 10, 0, 10, 1, 0, 1];
@@ -111,12 +120,12 @@ function box(b, x, y, z, w, h, d, r, col, uvs = 1, noBottom = true) {
 const PAINT = [[232, 196, 170], [236, 214, 150], [170, 205, 218], [196, 220, 188], [238, 232, 220], [226, 160, 140], [214, 190, 214], [244, 240, 232], [240, 178, 110], [150, 190, 170], [206, 120, 100], [190, 186, 178]];
 const TIN = [[70, 120, 176], [176, 66, 50], [176, 182, 186], [60, 128, 96], [196, 200, 204], [150, 84, 60]];
 // Colours read from photographs: Charikot is mostly bare brick with concrete frames, Jiri is white with blue and red tin.
-const BRICK = [[196, 128, 92, 13], [186, 112, 80, 13], [204, 146, 108, 13]], PLASTER = [[240, 236, 224], [232, 224, 204], [226, 214, 186], [240, 238, 234], [214, 208, 196], [198, 96, 76], [226, 186, 146], [176, 200, 180]], JWHITE = [[244, 242, 236], [236, 232, 222], [226, 226, 222], [240, 226, 220], [214, 214, 208], [222, 178, 166], [182, 108, 92], [196, 208, 192]], JTIN = [[52, 104, 184], [58, 118, 196], [44, 92, 168], [196, 72, 76], [178, 58, 52], [178, 184, 188], [190, 194, 198], [66, 128, 110]];
+const BRICK = [[196, 128, 92, 13], [186, 112, 80, 13], [204, 146, 108, 13]], PLASTER = [[240, 236, 224], [232, 224, 204], [226, 214, 186], [240, 238, 234], [214, 208, 196], [198, 96, 76], [226, 186, 146], [176, 200, 180]], JWHITE = [[244, 242, 236], [240, 236, 226], [232, 230, 226], [244, 240, 232], [232, 188, 188], [240, 208, 200], [236, 214, 160], [228, 180, 142], [204, 214, 198], [214, 216, 214], [238, 226, 208], [242, 240, 234], [224, 220, 210], [212, 166, 160]], JTIN = [[52, 104, 184], [58, 118, 196], [44, 92, 168], [62, 124, 188], [48, 100, 172], [70, 132, 196], [196, 72, 76], [178, 184, 188], [186, 190, 192], [58, 134, 124]];
 // How each town is built. raw: share of bare brick, up: extra storeys, conc: share of concrete houses, deck: tin sheds on flat roofs.
 const TOWNS = [
   { x: 2700, z: -1700, r: 900, walls: [[240, 236, 226], [234, 224, 206], [226, 212, 190], [206, 150, 116]], tin: [[190, 62, 72], [178, 52, 60], [198, 80, 84], [168, 58, 52], [182, 186, 188], [150, 146, 140]], raw: .14, up: -.9, max: 3, conc: .45, deck: .3 },          // Dolakha Bazar: low old village, red tin
   { x: 8734, z: 1607, r: 1500, walls: [[238, 226, 204], [232, 214, 196], [226, 196, 184], [240, 236, 228], [214, 200, 182], [196, 206, 204], [232, 220, 200], [226, 206, 178], [220, 188, 176], [236, 232, 222], [206, 196, 184], [232, 224, 212], [222, 200, 190], [214, 208, 198], [224, 172, 76]], tin: [[52, 112, 172], [44, 96, 158], [62, 128, 170], [58, 118, 150], [176, 184, 188]], raw: .26, up: .6, max: 5, conc: 1.1, deck: .5 },   // Mainapokhari: cream and pink, blue tin sheds on top
-  { x: 18020, z: 3014, r: 3200, walls: JWHITE, tin: JTIN, raw: .16, up: -.3, max: 5, conc: 1, deck: .25 },
+  { x: 18020, z: 3014, r: 3200, walls: JWHITE, tin: JTIN, raw: .12, up: -.3, max: 5, conc: 1, deck: .5 },
   { x: 0, z: 0, r: 3200, walls: PLASTER, tin: TIN, raw: .62, up: .9, max: 6, conc: 1, deck: .08, mix: 1 },
 ], ELSE = { walls: PLASTER, tin: TIN, raw: .38, up: 0, max: 5, conc: 1, deck: .12, mix: 1 }, town = (x, z) => TOWNS.find(t => Math.hypot(x - t.x, z - t.z) < t.r) || ELSE, pick = (a, v) => a[v * a.length | 0];
 const TRIPURA = [2972, -1646];
@@ -148,6 +157,7 @@ function house(b, B, lo, y, x0, z0, near, level) {
   if (level === 3) { const rural = B.dens < 2, h = (rural ? 5 : 3 + 3 * Math.min(3, 1 + (B.dens >> 1))) , up = rural ? 0 : T.up > .7 ? 3 : T.up < -.7 ? -3 : 0, c = !rural && R(3) < T.raw ? [190, 128, 96] : rural && T.mix ? [226, 214, 196] : pick(T.walls, R(2)); box(b, x, lo - 1, z, w, h + up + y - lo + 1, d, r, [...c, 9], .3); if (rural || R(4) < Math.max(.25, T.deck, 1.2 - T.conc)) box(b, x, y + h + up, z, w + 1, .7, d + 1, r, [...pick(T.tin, R(5)), 21]); return; }
   const named = W.board.get(B.i), cold = alt > 2900, concrete = !cold && (B.kind === 1 || R(0) < (B.dens >= 3 ? .82 : B.road ? .55 : .16) * T.conc) && area > 26;
   if (y - lo > .15) box(b, x, lo - 1, z, w + .5, y - lo + 1.05, d + .5, r, [205, 196, 182, 10], .45);   // stone plinth into the hillside
+  if (Math.hypot(B.x - 17890, B.z - 2970) < 5 && named !== undefined) return gyabila(b, at, win, x, z, w, d, r, y, front, named);
   if (concrete) {
     const fl = clamp(Math.round(1 + R(1) * 1.4 + B.dens * .28 + (B.road ? .5 : 0) + T.up), 1, T.max), fh = 3.05, H = fl * fh, raw = R(3) < T.raw, col = [...pick(T.mix && R(16) < .16 ? PAINT : T.walls, R(2)), 9], wall = raw ? BRICK[R(2) * 3 | 0] : col;
     box(b, x, y, z, w, H, d, r, wall, raw ? 1 : .4);
@@ -194,9 +204,24 @@ function house(b, B, lo, y, x0, z0, near, level) {
 function tripura(b, at, x, z, lo, y, r) {
   const w = 15.8, d = 11, cs = Math.cos(r), sn = Math.sin(r), H = 8.6, wood = [70, 44, 30, 21], red = [150, 44, 38, 21]; box(b, x, lo - 1, z, w + 3, y - lo + 2.4, d + 3, r, [205, 196, 182, 10], .45); y += 1.4; box(b, x, y, z, w, H, d, r, [242, 236, 226, 9], .4);
   for (const s of [-1, 1]) { for (const f of [0, 1]) for (const u of [-5, -2.4, 0, 2.4, 5]) { const m = u === 0, p = at(u, s * (d / 2 + .04)); box(b, p[0], y + (m && !f ? .1 : 1.5 + f * 3.4), p[1], m ? 2.1 : 1.5, m && !f ? 2.5 : m ? 1.9 : 1.4, .18, r, m ? red : wood); const q = at(u, s * (d / 2 + .1)); box(b, q[0], y + (m && !f ? .15 : 1.72 + f * 3.4), q[1], m ? 1.2 : .8, m && !f ? 2.1 : .95, .18, r, [26, 22, 20, 21]); } for (const f of [0, 1]) for (const v of [-2.6, 2.6]) { const p = at(s * (w / 2 + .04), v); box(b, p[0], y + 1.5 + f * 3.4, p[1], .18, 1.4, 1.5, r, wood); } const e = at(0, s * (d / 2 + .5)); box(b, e[0], y + H - .5, e[1], w + 1.6, .42, .1, r, red); }
-  const ov = 1.9, W2 = w / 2 + ov, D2 = d / 2 + ov, rg = 2.6, ey = y + H - .5, top = ey + 4.6, P = (u, h, v) => { const p = at(u, v); return [p[0], h, p[1]]; }, col = [128, 120, 112, 10], under = [84, 60, 44, 21];
+  hip(b, at, r, w, d, 1.9, 2.6, y + H - .5, 4.6, [128, 120, 112, 10]);
+}
+/** Hipped roof with wide eaves; rg is half the ridge length. */
+function hip(b, at, r, w, d, ov, rg, ey, rise, col) {
+  const cs = Math.cos(r), sn = Math.sin(r), W2 = w / 2 + ov, D2 = d / 2 + ov, top = ey + rise, P = (u, h, v) => { const p = at(u, v); return [p[0], h, p[1]]; }, under = [84, 60, 44, 21];
   for (const s of [1, -1]) { const L = Math.hypot(D2, top - ey), n = [-s * sn * (top - ey) / L, D2 / L, s * cs * (top - ey) / L], K = Math.hypot(W2 - rg, top - ey), m = [s * cs * (top - ey) / K, (W2 - rg) / K, s * sn * (top - ey) / K]; b.quad(P(-W2 * s, ey, D2 * s), P(W2 * s, ey, D2 * s), P(rg * s, top, 0), P(-rg * s, top, 0), n, [0, 0, 9, 0, 6, 4, 3, 4], col); b.tri(P(W2 * s, ey, D2 * s), P(W2 * s, ey, -D2 * s), P(rg * s, top, 0), m, [0, 0, 7, 0, 3.5, 5], col); }
-  b.quad(P(-W2, ey - .02, -D2), P(W2, ey - .02, -D2), P(W2, ey - .02, D2), P(-W2, ey - .02, D2), [0, -1, 0], [0, 0, 1, 0, 1, 1, 0, 1], under); box(b, x, top - .1, z, rg * 2 + .8, .35, .5, r, [110, 84, 66, 21]); const g = at(0, 0); box(b, g[0], top + .2, g[1], .3, 1.1, .3, r, [214, 164, 52, 21]);
+  b.quad(P(-W2, ey - .02, -D2), P(W2, ey - .02, -D2), P(W2, ey - .02, D2), P(-W2, ey - .02, D2), [0, -1, 0], [0, 0, 1, 0, 1, 1, 0, 1], under); const g = at(0, 0); box(b, g[0], top - .1, g[1], rg * 2 + .8, .35, .5, r, [110, 84, 66, 21]); box(b, g[0], top + .2, g[1], .3, .9, .3, r, [214, 164, 52, 21]);
+}
+/** Hotel Gyabila on Jiri's main road: stone-tile front, red tile awnings with a blue and white edge, big brown roof. From a 2021 travel video. */
+function gyabila(b, at, win, x, z, w, d, r, y, front, id) {
+  const H = 6.5, tile = [255, 236, 218, 10], roof = [166, 62, 48, 11], P = (u, h, o) => { const p = at(u, front * (d / 2 + o)); return [p[0], h, p[1]]; }, N = [-Math.sin(r) * front * .5, .86, Math.cos(r) * front * .5], nw = Math.max(3, Math.round(w / 3)); box(b, x, y, z, w, H, d, r, tile, 1.1);
+  for (const e of [3, H - .1]) { const h = y + e, q = [P(-w / 2 - .4, h + .55, 0), P(w / 2 + .4, h + .55, 0), P(w / 2 + .4, h, 1.15), P(-w / 2 - .4, h, 1.15)]; if (front < 0) q.reverse(); b.quad(...q, N, [0, 0, w * .8, 0, w * .8, .8, 0, .8], roof); b.quad(...q.map(v => [v[0], v[1] - .03, v[2]]).reverse(), N.map(v => -v), [0, 0, 1, 0, 1, 1, 0, 1], [96, 70, 56, 21]); for (let k = 0; k < nw * 6; k++) { const p = at(((k + .5) / (nw * 6) - .5) * (w + .8), front * (d / 2 + 1.16)); box(b, p[0], h - .14, p[1], (w + .8) / nw / 6, .15, .06, r, k % 2 ? [240, 238, 230, 21] : [52, 98, 172, 21]); } }
+  for (let k = 0; k < nw; k++) { const u = (k + .5) / nw * w - w / 2; win(0, u, y + .1, w / nw - .7, 2.4, [120, 116, 108, 21], k % 3 === 2 ? [118, 74, 148, 11] : [30, 24, 22, 21]); win(0, u, y + 3.95, 1.3, 1.45, [244, 242, 236, 21]); win(1, u, y + 3.95, 1.2, 1.3, [244, 242, 236, 21]); }
+  for (const s of [2, 3]) for (const h of [.9, 3.95]) win(s, 0, y + h, 1.2, 1.3, [244, 242, 236, 21]);
+  for (let k = 0; k < 4; k++) { const u = (k + .3) * w / 4 - w / 2, p = at(u, front * (d / 2 + .06)); for (let c = 0; c < 4; c++) { const q = at(u + c * .3, front * (d / 2 + .3)); if (k < 2) box(b, q[0], y + 1.15, q[1], .26, .85, .1, r, [[60, 120, 190], [210, 60, 60], [40, 44, 52], [230, 226, 214]][(c + k) % 4].concat(21)); } }        // jackets hanging outside the shop
+  const top = y + H + .45; for (const s of [-1, 1]) { const p = at(0, s * (d / 2 - .1)); for (const h of [.45, .9]) box(b, p[0], top + h, p[1], w, .05, .05, r, [238, 238, 236, 21]); } for (let k = 0; k <= nw * 2; k++) { const p = at((k / nw / 2 - .5) * w, front * (d / 2 - .1)); box(b, p[0], top - .45, p[1], .05, 1.4, .05, r, [238, 238, 236, 21]); }
+  box(b, x, y + H, z, w * .72, 2.3, d * .7, r, [128, 74, 52, 21], .4); hip(b, at, r, w * .72, d * .7, 1.1, w * .16, y + H + 2.1, 2.3, [124, 62, 50, 11]);
+  const ww = Math.min(w * .6, 6.4), hh = ww / 8, p = at(0, front * (d / 2 + .02)); win(0, 0, top + .1, ww, hh, null, [255, 255, 255, 22, sign(id, 0)]);
 }
 /** Atlas cell of a painted board: 32 everyday shop signs, then one per real business. Must match shopSigns() in materials.js */
 function sign(named, r) { const g = named === undefined ? r * 32 | 0 : 32 + named, u = (g % 4) / 4, v = 1 - ((g >> 2) + 1) / 48; return [u, v, u + .25, v, u + .25, v + 1 / 48, u, v + 1 / 48]; }

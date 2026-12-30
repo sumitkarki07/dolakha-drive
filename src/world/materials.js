@@ -80,7 +80,7 @@ export function roadMaterial() {
       float rut = exp(-pow((au - .78) / .3, 2.)), dirt = s == 0 ? smoothstep(hw - .9, hw + .1, au + (mid - .5) * 1.1 + (fine - .5) * .4) : 1.; if (s == 0) dirt = max(dirt, max(ph, smoothstep(.74, .9, big * .7 + mid * .4)));
       vec3 asp = vec3(.075,.074,.072) * (.85 + .35 * big) * (1. - .16 * rut), dust = mix(vec3(.25,.19,.125), vec3(.32,.26,.18), big);
       if (s == 0) { lay(5., w*.33, dx*.33, dy*.33, 1. - dirt, asp, c, n); lay(7., w*.36, dx*.36, dy*.36, dirt, dust * .85, c, n);
-        if (major) { float wear = smoothstep(.25, .6, noise2(w * .9) * .6 + big * .5) * (1. - dirt); float e = smoothstep(.09, .06, abs(au - (hw - .42))); float ctr = smoothstep(.08, .05, au) * step(fract(vR.w / 9.), .45); c = mix(c, vec3(.55,.54,.5), max(e, ctr) * wear * .8); } }
+        if (major) { float wear = smoothstep(.25, .6, noise2(w * .9) * .6 + big * .5) * (1. - dirt); float e = smoothstep(.09, .06, abs(au - (hw - .42))); float ctr = smoothstep(.08, .05, au) * step(fract(vR.w / 9.), .45); c = mix(c, vec3(.55,.54,.5), ctr * wear * .85); c = mix(c, vec3(.56,.35,.06), e * wear * .85); } }
       else { float mix1 = s == 1 ? smoothstep(.35, .65, mid) : s == 2 ? .15 + .3 * big : .75; lay(7., w*.3, dx*.3, dy*.3, 1. - mix1, dust * (1. - .2 * rut), c, n); lay(8., w*.27, dx*.27, dy*.27, mix1, dust * 1.05, c, n);
         float hump = smoothstep(.45, .15, au) * smoothstep(.35, .7, mid) * (s >= 2 ? 1. : .35); c = mix(c, c * vec3(.62,.78,.4), hump * .8); }
       float mud = ph * (s == 0 ? .3 : 1.) ; float water = smoothstep(.55, .95, ph + (fine - .5) * .2) * (uWet > .2 ? 1. : s >= 2 ? step(.55, hash2(ci + ivec2(5, 9))) : 0.); c *= 1. - .42 * mud; n.xy *= 1.2;
@@ -107,9 +107,12 @@ export function structureMaterial() {
 
 export function waterMaterial() {
   return extend(new THREE.MeshStandardMaterial({ transparent: true, metalness: 0 }), 'attribute vec4 road; varying vec4 vR; varying vec3 vW;', 'vR = road; vW = (modelMatrix * vec4(position, 1.)).xyz;', HEAD + 'varying vec4 vR; varying vec3 vW;',
-    `{ float t = uTime * 1.6; vec2 p = vec2(vR.x * vR.z, vR.y) ; float a = noise2(vec2(p.x * .9, p.y * .35 - t)), b = noise2(vec2(p.x * 2.1 + 5., p.y * .8 - t * 1.7)), k = noise2(vec2(p.x * .25, p.y * .1 - t * .3));
-       float foam = smoothstep(.62, .85, a * .55 + b * .45 + clamp(vR.w, 0., .12) * 1.6) + smoothstep(.8, 1., abs(vR.x)) * .5 * b; vec3 c = mix(vec3(.035,.075,.075), vec3(.07,.13,.12), k); c = mix(c, vec3(.75,.8,.8), clamp(foam, 0., 1.) * .8);
-       gN = normalize(vec3((a - .5) * .5 + (b - .5) * .3, 1., (b - .5) * .5)); gR = mix(.08, .7, clamp(foam, 0., 1.)); diffuseColor = vec4(c, mix(.9, .0, smoothstep(.93, 1., abs(vR.x)))); }`, bumpN);
+    `{ float t = uTime * 1.6; vec2 p = vec2(vR.x * vR.z, vR.y); float far = smoothstep(60., 260., length(vW - cameraPosition)), a = noise2(vec2(p.x * .9, p.y * .35 - t)), b = noise2(vec2(p.x * 2.1 + 5., p.y * .8 - t * 1.7)), k = noise2(vec2(p.x * .25, p.y * .1 - t * .3));
+       float steep = clamp(vR.w, 0., .12), foam = smoothstep(.62, .9, a * .3 + b * .3 + noise2(vec2(p.x * 5.3, p.y * 2.1 - t * 2.6)) * .4 + steep * 1.7); foam = mix(foam, .06 + steep * 2.2, far);
+       float g0 = noise2(vW.xz * .16), g1 = noise2(vW.xz * 3.1), g2 = noise2(vW.xz * 9.), bank = abs(vR.x) + (g0 - .5) * .62 + (g1 - .5) * .1, gravel = smoothstep(.66, .72, bank);      // shingle bars along both banks, as in the drone footage of the Jiri Khola
+       vec3 c = mix(vec3(.055,.075,.066), vec3(.105,.135,.115), k); c = mix(c, vec3(.17,.17,.14), smoothstep(.35, .68, bank) * .55); c = mix(c, vec3(.72,.77,.77), clamp(foam, 0., 1.) * .75);
+       vec3 st = mix(vec3(.17,.165,.15), vec3(.36,.345,.31), g1 * .55 + g2 * .45); st *= mix(.55, 1., smoothstep(.7, .8, bank)); c = mix(c, st, gravel);
+       gN = normalize(vec3((a - .5) * .5 + (b - .5) * .3, 1., (b - .5) * .5) * vec3(1. - gravel, 1., 1. - gravel) + vec3(g1 - .5, 0., g2 - .5) * gravel * .9); gR = mix(mix(.08, .7, clamp(foam, 0., 1.)), .92, gravel); diffuseColor = vec4(c, mix(.95, .0, smoothstep(.93, 1., abs(vR.x)))); }`, bumpN);
 }
 
 export async function loadLayers(base, res, onStep) {
