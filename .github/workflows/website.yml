@@ -1,5 +1,5 @@
 # Tests and builds the game on every push to main, then updates the public website.
-# Needs once: Settings > Pages > Source: GitHub Actions. Until then the deploy job is skipped.
+# Settings > Pages > Source must be GitHub Actions.
 name: Website
 on:
   push:
@@ -7,9 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,7 +25,9 @@ jobs:
           path: dist
   deploy:
     needs: build
-    if: github.event.repository.has_pages
+    concurrency:
+      group: website-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
