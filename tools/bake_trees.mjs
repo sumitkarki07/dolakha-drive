@@ -7,8 +7,8 @@ import { Tree } from '/node_modules/@dgreenheck/ez-tree/build/ez-tree.es.js';
 const mk=(preset,seed,f)=>{const t=new Tree();t.loadPreset(preset);t.options.seed=seed;f(t.options);t.generate();
  const g=m=>{const a=m.geometry.attributes;return{p:[...a.position.array],n:[...a.normal.array],u:[...a.uv.array],i:[...m.geometry.index.array]}};return{b:g(t.branchesMesh),l:g(t.leavesMesh)}};
 window.out={
- pine:mk('Pine Medium',11,o=>{o.branch.children[0]=46;o.branch.sections[0]=7;o.branch.segments[0]=7;o.branch.sections[1]=3;o.branch.segments[1]=3;o.leaves.count=9;o.leaves.size=4.6;o.leaves.angle=45}),
- pine2:mk('Pine Large',5,o=>{o.branch.children[0]=44;o.branch.sections[0]=7;o.branch.segments[0]=7;o.branch.sections[1]=3;o.branch.segments[1]=3;o.branch.start[1]=.42;o.leaves.count=9;o.leaves.size=5.2;o.leaves.angle=45}),
+ pine:mk('Pine Medium',11,o=>{o.branch.children[0]=40;o.branch.start[1]=.5;o.branch.sections[0]=7;o.branch.segments[0]=7;o.branch.sections[1]=3;o.branch.segments[1]=3;o.leaves.count=9;o.leaves.size=4.6;o.leaves.angle=45}),
+ pine2:mk('Pine Large',5,o=>{o.branch.children[0]=44;o.branch.sections[0]=7;o.branch.segments[0]=7;o.branch.sections[1]=3;o.branch.segments[1]=3;o.branch.start[1]=.56;o.leaves.count=9;o.leaves.size=4.8;o.leaves.angle=45}),
  oak:mk('Oak Medium',7,o=>{o.branch.levels=2;o.branch.children[0]=11;o.branch.children[1]=6;for(const k of[0,1,2]){o.branch.sections[k]=[7,4,3][k];o.branch.segments[k]=[7,4,3][k]};o.leaves.count=7;o.leaves.size=6.5}),
  bush:mk('Bush 1',3,o=>{for(const k of[0,1,2]){o.branch.sections[k]=3;o.branch.segments[k]=3};o.leaves.count=Math.min(o.leaves.count,5);o.leaves.size*=1.8})
 };window.done=1</script>`;

@@ -51,9 +51,9 @@ async function boot() {
   await new Promise(r => { const t = setInterval(() => { const n = terrain.pending ?? 99; worst = Math.max(worst, n); bar('near', 1 - n / worst * .9); if (n === 0 && terrain.stats.chunks > 20) { clearInterval(t); r(); } }, 150); });
   await renderer.compileAsync(scene, cam).catch(() => { }); $('load').hidden = true; $('opts').hidden = false; G.ready = true; $('go').focus({ preventScroll: true }); if (Q.get('auto')) start();
 }
-function spawn(name) {                                          // start on the best road near the town centre
+function spawn(name) {                                          // start where the bazaar is busiest: a good road near the centre with many shops ahead
   const p = W.meta.places.find(v => v.en === name) || W.meta.places[0]; let best = 1e9, s = 0;
-  for (let i = 0; i < W.px.length - 1; i++) { const e = W.edges[W.pe[i]]; if (e.river || W.pe[i + 1] !== W.pe[i] || W.comp.get(e.a) !== W.mainComp) continue; const c = Math.hypot(W.px[i] - p.x, W.pz[i] - p.z) + e.c * 45; if (c < best) { best = c; s = i; } }
+  for (let i = 0; i < W.px.length - 1; i++) { const e = W.edges[W.pe[i]]; if (e.river || W.pe[i + 1] !== W.pe[i] || W.comp.get(e.a) !== W.mainComp) continue; let c = Math.hypot(W.px[i] - p.x, W.pz[i] - p.z) + e.c * 45; if (c < 420) { const l = Math.hypot(W.px[i + 1] - W.px[i], W.pz[i + 1] - W.pz[i]) || 1, x = W.px[i] + (W.px[i + 1] - W.px[i]) / l * 26, z = W.pz[i] + (W.pz[i + 1] - W.pz[i]) / l * 26; let n = 0; W.buildingsIn(x - 32, z - 32, x + 32, z + 32, B => { if (B.road && B.dens >= 1) n += B.dens >= 3 ? 1.4 : 1; }); c -= Math.min(n, 14) * 22; } if (c < best) { best = c; s = i; } }
   const a = [W.px[s], W.pz[s]], b = [W.px[s + 1], W.pz[s + 1]]; jeep.place(...lane(a, b), Math.atan2(b[0] - a[0], b[1] - a[1])); after();
 }
 /** How far (0..1) the camera can pull back from a to b before it meets a house. */

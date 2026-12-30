@@ -30,8 +30,8 @@ function beast(k) {
   const b = new Body(), [L, H, R] = { cow: [1.15, .98, .3], goat: [.5, .5, .15], dog: [.46, .4, .11] }[k], hip = H - R * .4, leg = R * .26;
   b.put(new THREE.CapsuleGeometry(R, L * .72, 4, 10).rotateX(Math.PI / 2).scale(.86, 1, 1), TOP, 0, 0, 0, H, 0);
   for (const [x, z, l] of [[-1, 1, LEGL], [1, 1, LEGR], [-1, -1, LEGR], [1, -1, LEGL]]) b.cone(leg * 1.2, leg * .75, hip, l === LEGL || z > 0 ? TOP : TOP, l, hip, x * R * .52, hip / 2, z * L * .42);
-  b.cone(R * .42, R * .6, R * 1.5, TOP, 0, 0, 0, H + R * .75, L * .62, .75); b.put(new THREE.CapsuleGeometry(R * .34, R * .8, 3, 8).rotateX(1.75), TOP, 0, 0, 0, H + R * 1.3, L * .62 + R * 1.05); b.ball(R * .26, k === 'cow' ? WARM : DARK, 0, 0, 0, H + R * 1.2, L * .62 + R * 1.72);
-  for (const s of [-1, 1]) { b.put(new THREE.ConeGeometry(R * .13, R * .55, 5), TOP, 0, 0, s * R * .42, H + R * 1.5, L * .62 + R * .7, 0, -s * 1.3); if (k !== 'dog') b.put(new THREE.ConeGeometry(R * .07, R * .75, 6), BASKET, 0, 0, s * R * .2, H + R * 1.95, L * .62 + R * .62, k === 'goat' ? -.6 : 0, -s * .35); }
+  const up = k === 'cow' ? -.62 * R : 0; b.cone(R * .42, R * .66, R * 1.5, TOP, 0, 0, 0, H + R * .75 + up, L * .62, k === 'cow' ? 1.15 : .75); b.put(new THREE.CapsuleGeometry(R * .34, R * .8, 3, 8).rotateX(k === 'cow' ? 2.2 : 1.75), TOP, 0, 0, 0, H + R * 1.3 + up, L * .62 + R * 1.05); b.ball(R * .26, k === 'cow' ? WARM : DARK, 0, 0, 0, H + R * (k === 'cow' ? .95 : 1.2) + up, L * .62 + R * (k === 'cow' ? 1.5 : 1.72));
+  for (const s of [-1, 1]) { b.put(new THREE.ConeGeometry(R * .13, R * .55, 5), TOP, 0, 0, s * R * .42, H + R * 1.5 + up, L * .62 + R * .7, 0, -s * 1.3); if (k !== 'dog') b.put(new THREE.ConeGeometry(R * .07, R * .75, 6), BASKET, 0, 0, s * R * .2, H + R * 1.95 + up, L * .62 + R * .62, k === 'goat' ? -.6 : 0, -s * .35); }
   b.cone(R * .07, R * .05, k === 'dog' ? R * 2 : R * 1.7, k === 'cow' ? DARK : TOP, 0, 0, 0, k === 'dog' ? H + R * .9 : H - R * .4, -L * .5 - R * .35, k === 'dog' ? -.6 : .12); return b.done();
 }
 function hen() { const b = new Body(); b.put(new THREE.SphereGeometry(.12, 8, 6).scale(.8, .9, 1.25), TOP, 0, 0, 0, .2, 0); b.put(new THREE.ConeGeometry(.09, .2, 6), TOP, 0, 0, 0, .3, -.15, -.9); b.ball(.05, TOP, 0, 0, 0, .37, .12); b.put(new THREE.BoxGeometry(.015, .05, .07), WARM, 0, 0, 0, .43, .12); for (const [s, l] of [[-1, 1], [1, 2]]) b.cone(.01, .01, .12, BASKET, l, .12, s * .04, .06, 0); return b.done(); }
@@ -42,7 +42,7 @@ const LOOK = {
   woman: { top: [0xb3203a, 0xc2356f, 0x1f7a4c, 0xd9762b, 0x7b2b7e, 0x2a5fa8], low: [0xa81e34, 0x8c2458, 0x1f5c4a, 0xc9582a, 0x31406e, 0xd4a52a], warm: [0xd9a441, 0xe8d9c0, 0x3c7a8c, 0xb0305a] },
   student: { top: [0xa9c4e0, 0xe4e8ec], low: [0x1c2a4a, 0x26324e], warm: [0xc23a2a, 0x2a5a9c, 0x222831, 0x3f7a4a] },
   porter: { top: [0x5a5348, 0x7a4a36, 0x47566a], low: [0x3c3a36, 0x55503f], warm: [0x4f7a2c, 0x6a8c34, 0xb08a4a] },
-  cow: { top: [0x1c1a19, 0x3e281b, 0x8f806a, 0x553a28, 0xb5ada0], low: [0], warm: [0xc99a86] }, goat: { top: [0x26221f, 0x8c6a48, 0xd6cdbf], low: [0], warm: [0] }, dog: { top: [0x9c7248, 0x2a2623, 0xc9a878], low: [0], warm: [0] }, hen: { top: [0x9c4a22, 0xd9cdb8, 0x3a2a22], low: [0], warm: [0xc22a20] },
+  cow: { top: [0x17151a, 0x5e3520, 0x9c6238, 0x3a2419, 0xb08050, 0x17151a], low: [0], warm: [0xc99a86] }, goat: { top: [0x26221f, 0x8c6a48, 0xd6cdbf], low: [0], warm: [0] }, dog: { top: [0x9c7248, 0x2a2623, 0xc9a878], low: [0], warm: [0] }, hen: { top: [0x9c4a22, 0xd9cdb8, 0x3a2a22], low: [0], warm: [0xc22a20] },
 };
 const MIX = ['woman', 'man', 'student', 'woman', 'man', 'cow', 'porter', 'man', 'woman', 'dog', 'student', 'hen', 'student', 'goat', 'woman', 'man', 'hen', 'goat', 'cow', 'man'], SPEED = { man: 1.25, woman: 1.15, student: 1.35, porter: .85, cow: .45, goat: .6, dog: 1.1, hen: .35 }, STAY = { man: .5, woman: .45, student: .2, porter: .1, cow: .6, goat: .6, dog: .5, hen: .5 };
 
@@ -62,7 +62,13 @@ attribute vec3 part, iTop, iLow, iWarm; attribute vec4 iAct; uniform float uT, u
       const l = this.list.filter(p => p.kind === k), g = ['man', 'woman', 'student', 'porter'].includes(k) ? human(k) : k === 'hen' ? hen() : beast(k), m = new THREE.InstancedMesh(g, mat, l.length); l.forEach((p, i) => { p.i = i; p.m = m; });
       for (const [n, s] of [['iTop', 3], ['iLow', 3], ['iWarm', 3], ['iAct', 4]]) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(l.length * s), s)); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; for (let i = 0; i < l.length; i++) m.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0)); scene.add(m); this.kinds[k] = m;
     }
-    this.t = 0;
+    this.t = 0; if (W.meta.runway) this._herd(scene, W);
+  }
+  /** The Jiri farm herd, grazing on the old airstrip. */
+  _herd(scene, W) {
+    const g = beast('cow'), n = 34, m = new THREE.InstancedMesh(g, this.mat, n), R = W.meta.runway, act = new Float32Array(n * 4); for (const k of ['iTop', 'iLow', 'iWarm']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('iAct', new THREE.InstancedBufferAttribute(act, 4)); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), box = new THREE.Box3();
+    const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; let i = 0; for (let k = 0; i < n && k < 400; k++) { const a = R[k % (R.length - 1)], b = R[k % (R.length - 1) + 1], t = .25 + rnd(k, 1) * .5, x = a[0] + (b[0] - a[0]) * t + (rnd(k, 2) - .5) * 110, z = a[1] + (b[1] - a[1]) * t + (rnd(k, 3) - .5) * 70; const q = W.nearest(x, z); if (q.seg >= 0 && q.e < 5) continue; const y = W.height(x, z); box.expandByPoint(new THREE.Vector3(x, y, z)); m.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), Q.setFromAxisAngle(Y, rnd(k, 4) * 6.28), new THREE.Vector3().setScalar(.85 + rnd(k, 5) * .3))); const c = C(LOOK.cow.top[k % 6]), w = C(0xc99a86); g.attributes.iTop.setXYZ(i, c.r, c.g, c.b); g.attributes.iWarm.setXYZ(i, w.r, w.g, w.b); i++; }
+    m.count = i; m.castShadow = m.receiveShadow = true; box.expandByScalar(4); m.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); scene.add(m); this.herd = m;
   }
   _spawn(p, c, first) {
     const W = this.W;

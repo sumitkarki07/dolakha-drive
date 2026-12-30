@@ -110,6 +110,9 @@ function box(b, x, y, z, w, h, d, r, col, uvs = 1, noBottom = true) {
 }
 const PAINT = [[232, 196, 170], [236, 214, 150], [170, 205, 218], [196, 220, 188], [238, 232, 220], [226, 160, 140], [214, 190, 214], [244, 240, 232], [240, 178, 110], [150, 190, 170], [206, 120, 100], [190, 186, 178]];
 const TIN = [[70, 120, 176], [176, 66, 50], [176, 182, 186], [60, 128, 96], [196, 200, 204], [150, 84, 60]];
+// Colours read from photographs: Charikot is mostly bare brick with concrete frames, Jiri is white with blue and red tin.
+const BRICK = [[196, 128, 92, 13], [186, 112, 80, 13], [204, 146, 108, 13]], PLASTER = [[240, 236, 224], [232, 224, 204], [226, 214, 186], [240, 238, 234], [214, 208, 196], [198, 96, 76], [226, 186, 146], [176, 200, 180]], JWHITE = [[244, 242, 236], [236, 232, 222], [226, 226, 222], [240, 226, 220], [214, 214, 208], [222, 178, 166], [182, 108, 92], [196, 208, 192]], JTIN = [[52, 104, 184], [58, 118, 196], [44, 92, 168], [196, 72, 76], [178, 58, 52], [178, 184, 188], [190, 194, 198], [66, 128, 110]];
+const jiri = (x, z) => Math.hypot(x - 18020, z - 3014) < 3200, chari = (x, z) => Math.hypot(x, z) < 3200;
 const WOOD = [74, 46, 30, 21], GLASS = [40, 52, 60, 20], FRAME = [236, 232, 224, 21];
 
 function houses(x0, z0, size, level, b) {
@@ -131,15 +134,19 @@ function house(b, B, lo, y, x0, z0, near, level) {
     const [nx, nz, ox, oz, tx, tz] = side < 2 ? [0, side ? -front : front, 0, (side ? -front : front) * d / 2, 1, 0] : [side === 2 ? 1 : -1, 0, (side === 2 ? 1 : -1) * w / 2, 0, 0, 1];
     const wn = [nx * cs - nz * sn, 0, nx * sn + nz * cs], flip = (nx * tz - nz * tx) > 0 ? 1 : -1;
     const Q = (uu, vv, off) => { const lx = ox + tx * uu + nx * off, lz = oz + tz * uu + nz * off, p = at(lx, lz); return [p[0], vv, p[1]]; }, face = (hw2, y0, y1, off, c, uv = [0, 0, 1, 0, 1, 1, 0, 1]) => b.quad(Q(u + hw2 * flip, y0, off), Q(u - hw2 * flip, y0, off), Q(u - hw2 * flip, y1, off), Q(u + hw2 * flip, y1, off), wn, uv, c);
-    if (frame) face(ww / 2 + .11, v0 - .11, v0 + hh + .11, .045, frame); return face(ww / 2, v0, v0 + hh, .1, arch || GLASS, arch && arch[4]) ;
+    if (frame) face(ww / 2 + .11, v0 - .11, v0 + hh + .11, .075, frame); return face(ww / 2, v0, v0 + hh, .11, arch || GLASS, arch && arch[4]) ;
   };
   const slab = (yy, ov, h, col) => box(b, x, yy, z, w + ov * 2, h, d + ov * 2, r, col, 1, false);
-  if (level === 3) { const rural = B.dens < 2, h = (rural ? 5 : 3 + 3 * Math.min(3, 1 + (B.dens >> 1))) , c = rural ? [226, 214, 196] : PAINT[R(1) * 12 | 0]; box(b, x, lo - 1, z, w, h + y - lo + 1, d, r, [...c, 9], .3); if (rural || R(4) < .4) box(b, x, y + h, z, w + 1, .7, d + 1, r, [...TIN[R(5) * 6 | 0], 21]); return; }
+  if (level === 3) { const rural = B.dens < 2, h = (rural ? 5 : 3 + 3 * Math.min(3, 1 + (B.dens >> 1))) , J = jiri(B.x, B.z), C2 = chari(B.x, B.z), c = J ? JWHITE[R(2) * 8 | 0] : rural ? [226, 214, 196] : R(3) < (C2 ? .62 : .35) ? [190, 128, 96] : PLASTER[R(2) * 8 | 0]; box(b, x, lo - 1, z, w, h + (C2 && !rural ? 3 : 0) + y - lo + 1, d, r, [...c, 9], .3); if (rural || R(4) < (J ? .7 : .3)) box(b, x, y + h + (C2 && !rural ? 3 : 0), z, w + 1, .7, d + 1, r, [...(J ? JTIN : TIN)[R(5) * (J ? 8 : 6) | 0], 21]); return; }
   const named = W.board.get(B.i), cold = alt > 2900, concrete = !cold && (B.kind === 1 || (B.dens >= 3 ? R(0) < .82 : B.road ? R(0) < .55 : R(0) < .16)) && area > 26;
   if (y - lo > .15) box(b, x, lo - 1, z, w + .5, y - lo + 1.05, d + .5, r, [205, 196, 182, 10], .45);   // stone plinth into the hillside
   if (concrete) {
-    const fl = clamp(Math.round(1 + R(1) * 1.4 + B.dens * .28 + (B.road ? .5 : 0)), 1, 5), fh = 3.05, col = [...PAINT[R(2) * 12 | 0], 9], H = fl * fh, raw = R(3) < .18, wall = raw ? [178, 120, 92, 12] : col;
-    box(b, x, y, z, w, H, d, r, wall, .4);
+    const J = jiri(B.x, B.z), C2 = chari(B.x, B.z), fl = clamp(Math.round(1 + R(1) * 1.4 + B.dens * .28 + (B.road ? .5 : 0) + (C2 ? .9 : J ? -.3 : 0)), 1, C2 ? 6 : 5), fh = 3.05, H = fl * fh, raw = R(3) < (C2 ? .62 : J ? .16 : .38), col = [...(J ? JWHITE : R(16) < .16 ? PAINT : PLASTER)[R(2) * (J || R(16) >= .16 ? 8 : 12) | 0], 9], wall = raw ? BRICK[R(2) * 3 | 0] : col;
+    box(b, x, y, z, w, H, d, r, wall, raw ? 1 : .4);
+    if (raw && near) {                                             // concrete frame, and often a painted street front on brick sides
+      const post = [188, 180, 166, 12], nx = Math.max(1, Math.round(w / 4)), nz = Math.max(1, Math.round(d / 4)); for (let k = 0; k <= nx; k++) for (const s of [-1, 1]) { const p = at((k / nx - .5) * (w - .3), s * (d / 2 - .13)); box(b, p[0], y, p[1], .34, H, .34, r, post, .5); } for (let k = 1; k < nz; k++) for (const s of [-1, 1]) { const p = at(s * (w / 2 - .13), (k / nz - .5) * (d - .3)); box(b, p[0], y, p[1], .34, H, .34, r, post, .5); }
+      if (R(17) < .5) { const p = at(0, front * (d / 2 + .005)); box(b, p[0], y, p[1], w + .06, H, .075, r, col, .4); }
+    }
     for (let f = 1; f <= fl; f++) slab(y + f * fh - .16, f === fl ? .45 : .12, .17, [214, 210, 202, 12]);
     if (near) {
       const shops = B.road && B.dens >= 1 && !(named !== undefined && /school|health|office/.test(W.meta.boards[named][2])), nw = Math.max(1, Math.round((w - 1) / 2.9)), nd = Math.max(1, Math.round((d - 1.4) / 3.4));
@@ -161,7 +168,7 @@ function house(b, B, lo, y, x0, z0, near, level) {
   } else {
     // hill house: stone & mud, red ochre (geru) below, white clay above, tin or slate gable
     const small = area < 26 && named === undefined, lodge = cold && area > 60, fl = small ? 1 : lodge ? 2 + (R(1) < .4) : 2, fh = 2.35, H = fl * fh + (small ? .1 : .5), stone = cold || R(1) < .25;
-    const lower = stone ? [214, 206, 194, 10] : R(2) < .7 ? [186, 98, 58, 9] : [206, 178, 140, 9], upper = lodge ? [[120, 150, 176], [190, 176, 120], [168, 92, 70], [196, 190, 176]][R(3) * 4 | 0].concat(21) : stone && R(3) < .5 ? lower : [240, 234, 222, 9];
+    const J = jiri(B.x, B.z), lower = stone ? [214, 206, 194, 10] : J ? [...JWHITE[R(2) * 5 | 0], 9] : R(2) < .7 ? [186, 98, 58, 9] : [206, 178, 140, 9], upper = lodge ? [[120, 150, 176], [190, 176, 120], [168, 92, 70], [196, 190, 176]][R(3) * 4 | 0].concat(21) : stone && R(3) < .5 ? lower : [240, 234, 222, 9];
     box(b, x, y, z, w, small ? H : fh, d, r, lower, .42); if (!small) box(b, x, y + fh, z, w, H - fh, d, r, upper, .42);
     if (near) {
       const nw = Math.max(1, Math.round(w / 2.7)), nd = Math.max(1, Math.round(d / 3.2)), fr = lodge ? [...PAINT[R(4) * 12 | 0], 21] : R(4) < .3 ? [44, 92, 140, 21] : WOOD;
@@ -169,7 +176,7 @@ function house(b, B, lo, y, x0, z0, near, level) {
       if (named !== undefined) { const ww = Math.min(w * .8, 6), hh = ww / 8; win(0, 0, y + fh - hh * .45, ww, hh, null, [255, 255, 255, 22, sign(named, 0)]); }
       if (!small && !lodge && named === undefined && R(6) < .6) { const p = at(0, front * (d / 2 + .55)); box(b, p[0], y + fh - .12, p[1], w * .9, .1, 1.1, r, [96, 62, 40, 21], 1, false); for (let k = 0; k <= nw; k++) { const q = at((k / nw - .5) * w * .88, front * (d / 2 + 1.05)); box(b, q[0], y - .4, q[1], .12, fh + .4, .12, r, WOOD); } }
     }
-    const tin = R(7) < .8 || cold, rc = tin ? [...TIN[R(8) * 6 | 0], 11] : [120, 112, 104, 10], ov = .65, rh = small ? .9 : d * .3 + .3, W2 = w / 2 + ov, D2 = d / 2 + ov, top = y + H, ey = top - ov * rh / (d / 2), P = (u, yy, v) => { const p = at(u, v); return [p[0], yy, p[1]]; }, L = Math.hypot(D2, rh + top - ey), ny = D2 / L, nh = (rh + top - ey) / L;
+    const tin = R(7) < .8 || cold, rc = tin ? [...(J ? JTIN : TIN)[R(8) * (J ? 8 : 6) | 0], 11] : [120, 112, 104, 10], ov = .65, rh = small ? .9 : d * .3 + .3, W2 = w / 2 + ov, D2 = d / 2 + ov, top = y + H, ey = top - ov * rh / (d / 2), P = (u, yy, v) => { const p = at(u, v); return [p[0], yy, p[1]]; }, L = Math.hypot(D2, rh + top - ey), ny = D2 / L, nh = (rh + top - ey) / L;
     for (const s of [1, -1]) { const n = [-s * nh * sn, ny, s * nh * cs], a = P(-W2 * s, ey, D2 * s), c = P(W2 * s, ey, D2 * s), e = P(W2 * s, top + rh, 0), f = P(-W2 * s, top + rh, 0), uv = [0, 0, w * .55, 0, w * .55, L * .55, 0, L * .55]; b.quad(a, c, e, f, n, uv, rc); if (near) b.quad(P(W2 * s, ey - .06, D2 * s), P(-W2 * s, ey - .06, D2 * s), P(-W2 * s, top + rh - .06, 0), P(W2 * s, top + rh - .06, 0), [-n[0], -n[1], -n[2]], uv, [90, 70, 52, 21]); }
     for (const s of [1, -1]) b.tri(P(w / 2 * s, top, d / 2 * s), P(w / 2 * s, top, -d / 2 * s), P(w / 2 * s, top + rh * .98, 0), [cs * s, 0, sn * s], [0, 0, d * .42, 0, d * .21, rh * .42], small ? lower : upper);
   }
@@ -180,12 +187,14 @@ function sign(named, r) { const g = named === undefined ? r * 32 | 0 : 32 + name
 function front3(b, at, r, w, d, front, y, nw, R) {
   const fz = front * d / 2, tin = TIN[R(13) * 6 | 0], P = (u, h, o) => { const p = at(u, fz + front * o); return [p[0], h, p[1]]; }, hw = w * .47, c = Math.cos(r), n = Math.sin(r), N = [-n * front * .34, .94, c * front * .34];
   if (R(14) < .62) { b.quad(P(-hw, y + 2.4, .05), P(hw, y + 2.4, .05), P(hw, y + 2.05, 1.15), P(-hw, y + 2.05, 1.15), N, [0, 0, w * .6, 0, w * .6, .8, 0, .8], [...tin, 11]); b.quad(P(-hw, y + 2.38, .05), P(hw, y + 2.38, .05), P(hw, y + 2.03, 1.15), P(-hw, y + 2.03, 1.15), [-N[0], -N[1], -N[2]], [0, 0, 1, 0, 1, 1, 0, 1], [96, 82, 66, 21]); }
+  if (R(15) < .3) for (let k = 0; k < 7; k++) { const p = at((k - 3) * .22 + (R(18) - .5) * (w - 2.4), fz + front * .35); box(b, p[0], y + 1.45 + (k % 2) * .06, p[1], .05, .62, .05, r, [232, 214, 170, 21]); }      // chhurpi hanging on strings
   for (let k = 0; k < nw; k++) { const u = (k + .5) / nw * w - w / 2, q = R(90 + k); if (q > .75) continue; for (let j = 0; j < 3; j++) { const s = R(100 + k * 5 + j), p = at(u + (j - 1) * .62, fz + front * (.42 + s * .15)), col = [[176, 58, 30], [226, 150, 32], [92, 132, 48], [214, 200, 168], [40, 86, 150], [196, 44, 40]][(s * 97 | 0) % 6];
     if (q < .4) { box(b, p[0], y - .3, p[1], .5, .62, .4, r, [120, 84, 50, 21]); box(b, p[0], y + .32, p[1], .44, .12, .34, r, [...col, 21]); } else if (q < .55) box(b, p[0], y - .3, p[1], .34, .92, .34, r, [186, 44, 36, 21]); else box(b, p[0], y - .3, p[1], .5, .75 + s * .5, .34, r, [222, 212, 190, 21]); } }
 }
 function tank(b, x, y, z) { const n = 10, r = .62, h = 1.25, c = [22, 22, 24, 21]; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, e = (k + 1) / n * 6.2832, A = [x + Math.cos(a) * r, y, z + Math.sin(a) * r], B = [x + Math.cos(e) * r, y, z + Math.sin(e) * r], m = (a + e) / 2; b.quad(B, A, [A[0], y + h, A[2]], [B[0], y + h, B[2]], [Math.cos(m), 0, Math.sin(m)], [0, 0, 1, 0, 1, 1, 0, 1], c); b.tri([B[0], y + h, B[2]], [A[0], y + h, A[2]], [x, y + h + .22, z], [0, 1, 0], [0, 0, 1, 0, 1, 1], c); } }
 
 // ------------------------------------------------------------------ forest
+const BUDDHA = [[16745, 2772], [16795, 2797]];   // keep the steps up to Jiri's Buddha open, as in the photo
 const segd = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 /** Interleaved x,y,z,scale, species,rotation,tint,0. Species: 0 pine, 1 tall fir, 2 oak/rhododendron, 3 bush */
 function trees(x0, z0, size, level, quality, gridY) {
@@ -197,7 +206,7 @@ function trees(x0, z0, size, level, quality, gridY) {
     const f = W.share(x, z, LC.FOREST), c = W.share(x, z, LC.CROP), s = W.share(x, z, LC.SHRUB), clump = noise2(x * .013, z * .013), p = f * (.25 + .75 * smooth(.2, .5, clump)) + s * .16 + c * .025 + (1 - f - s - c) * .05; if (r > p) continue;
     const q = W.nearest(x, z, false); if (q.seg >= 0 && q.e < 2.4 + hash2(i, j + 5) * 2.5) continue;
     if (near.some(b => Math.abs(b.x - x) + Math.abs(b.z - z) < 24 && Math.hypot(b.x - x, b.z - z) < Math.max(b.w, b.d) * .6 + 2.4)) continue;
-    const y = gridY(x, z), sl = Math.abs(W.natural(x + 6, z) - W.natural(x - 6, z)) + Math.abs(W.natural(x, z + 6) - W.natural(x, z - 6)); if ((W.meta.runway && W.meta.runway.some((a, k, l) => k && segd(x, z, l[k - 1], a) < 13)) || sl > 26 || y > 3640 + r * 160) continue;
+    const y = gridY(x, z), sl = Math.abs(W.natural(x + 6, z) - W.natural(x - 6, z)) + Math.abs(W.natural(x, z + 6) - W.natural(x, z - 6)); if ((W.meta.runway && W.meta.runway.some((a, k, l) => k && segd(x, z, l[k - 1], a) < 13)) || segd(x, z, BUDDHA[0], BUDDHA[1]) < 19 || sl > 26 || y > 3640 + r * 160) continue;
     const t = hash2(i + 7, j + 3), con = smooth(1500, 2700, y + (clump - .5) * 700) * .8 + .12; let sp = t < con ? (y > 2500 ? 1 : 0) : 2; if (f < .25 && hash2(i + 3, j) < .5) sp = 3; const u = hash2(i + 11, j + 23);
     out.push(x - x0, y - .15, z - z0, (sp === 3 ? .7 + u * .9 : .62 + u * .62) * grow * (y > 3300 ? .7 : 1), sp, t * 6.283, hash2(i, j + 77), 0);
   }

@@ -67,7 +67,12 @@ lc = rows('land_cover'); zs = collections.Counter((r['cartography'] or {}).get('
 best = [r for r in lc if (r['cartography'] or {}).get('max_zoom') == max(k for k in zs if k is not None)]
 raster(sorted(best, key=lambda r: -shapely.area(wkb.loads(r['geometry']))), lambda r: CLS.get(r['subtype']))
 raster(rows('land_use'), lambda r: {'farmland': 2, 'orchard': 3, 'residential': None, 'meadow': 0, 'grass': 0}.get(r['class']))
-LCG = np.asarray(img).copy(); print('landcover share', {k: round(float((LCG == v).mean()), 3) for k, v in CLS.items()})
+# Photos show the flat valley floor around the old Jiri airstrip as open green pasture, not fields.
+_run = [LineString([to_xz(*c[:2]) for c in wkb.loads(r['geometry']).coords]).buffer(300) for r in rows('infrastructure') if r['class'] == 'runway']
+_a = np.asarray(img).copy()
+for z, x in np.argwhere(_a == 2):
+    if any(shapely.contains_xy(g, X0 + (x + .5) * LC, Z0 + (z + .5) * LC) for g in _run if abs(X0 + x * LC - g.centroid.x) < 900 and abs(Z0 + z * LC - g.centroid.y) < 900): _a[z, x] = 0
+img = Image.fromarray(_a); LCG = np.asarray(img).copy(); print('landcover share', {k: round(float((LCG == v).mean()), 3) for k, v in CLS.items()})
 
 # ---------------------------------------------------------------- roads -> graph of resampled polylines
 WIDTH = dict(primary=7, secondary=6.4, tertiary=5, residential=4.2, living_street=4.2, unclassified=4.2, service=3.8, track=3.4)

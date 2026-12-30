@@ -2,8 +2,8 @@
 
 **Part 1, the district (done):** real roads, terrain, buildings, rivers, jeep physics, traffic, weather, phone controls, music, GPS.
 
-**Part 2, hometown feel (started):** real hotel, shop and school names, people, animals, haat bazaar, waiting buses, Kalinchowk cable car, Jiri airstrip.
-Next: match streets to photos sent by locals, starting with Jiri bazaar, then Charikot, Mainapokhari and Dolakha Bazar with the Bhimeshwor temple.
+**Part 2, hometown feel (started):** real hotel, shop and school names, people, animals, haat bazaar, waiting buses, Kalinchowk cable car, Jiri airstrip with its cattle, Jiri Technical School gate, Buddha Park, and house colours matched to published photos of Charikot and Jiri.
+Next: match streets to photos sent by locals, starting with Jiri bazaar, then Mainapokhari (no reference photo found yet), Kuri, and Dolakha Bazar with the Bhimeshwor and Tripura Sundari temples.
 
 **Part 3, things to do:** passenger and goods trips (Jiri cheese, potatoes), off-road challenges to Kuri, fuel, mud and repair.
 

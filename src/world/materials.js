@@ -46,7 +46,7 @@ export function terrainMaterial() {
       // farm terraces: flat treads with their own crop, darker risers
       float lv = vW.y / 2.1, tr = fract(lv); int ti = int(floor(lv)); float plot = hash2(ivec2(ti, int(floor((w.x + w.y * .6 + hash2(ivec2(ti, 3)) * 60.) / 38.)))); 
       float fw = fwidth(lv); float riser = smoothstep(.56, .7, tr) * smoothstep(1., .93, tr) * smoothstep(.9, .3, fw) * smoothstep(.03, .1, slope) * crop * (1. - snow) * smoothstep(.6, .2, forest);
-      vec3 cropC = plot < .3 ? vec3(.115,.145,.035) : plot < .52 ? vec3(.165,.17,.045) : plot < .68 ? vec3(.30,.255,.045) : plot < .84 ? vec3(.17,.115,.06) : vec3(.075,.12,.03); cropC = mix(cropC, vec3(.075,.075,.03), riser * .85);
+      vec3 cropC = plot < .34 ? vec3(.105,.142,.036) : plot < .62 ? vec3(.135,.16,.042) : plot < .68 ? vec3(.225,.205,.055) : plot < .76 ? vec3(.15,.115,.062) : vec3(.082,.122,.034); cropC = mix(cropC, vec3(.075,.075,.03), riser * .85);
       vec3 grassC = mix(vec3(.105,.125,.034), vec3(.185,.165,.062), smoothstep(.3,.75, big * .6 + mid * .4)); grassC = mix(grassC, vec3(.2,.165,.085), smoothstep(2900., 3500., alt) * .8);
       vec3 forC = mix(vec3(.05,.062,.02), vec3(.085,.075,.034), mid); forC = mix(forC, vec3(.022,.036,.013), smoothstep(350., 1100., dist));   // canopy colour takes over beyond the tree LODs
       grassC = mix(grassC, vec3(.085,.1,.03), shrub * .6);
@@ -57,7 +57,7 @@ export function terrainMaterial() {
       if (dist < 900.) {
         vec2 dx = dFdx(w), dy = dFdy(w); float a = .26, m = .037; float nearW = smoothstep(900., 200., dist);
         lay(0., w*a, dx*a, dy*a, wg, grassC, c, n); lay(1., w*.3, dx*.3, dy*.3, wf, forC, c, n);
-        lay(plot > .68 && plot < .84 ? 2. : 0., w*.33, dx*.33, dy*.33, wc, cropC, c, n); lay(7., w*.3, dx*.3, dy*.3, wb, bareC, c, n);
+        lay(plot > .68 && plot < .76 ? 2. : 0., w*.33, dx*.33, dy*.33, wc, cropC, c, n); lay(7., w*.3, dx*.3, dy*.3, wb, bareC, c, n);
         vec2 ru = abs(g.y) > .72 ? w : abs(g.x) > abs(g.z) ? vW.zy : vW.xy; vec2 rx = dFdx(vW.xz) , ry = dFdy(vW.xz); lay(3., ru*.11, rx*.11, ry*.11, wr, rockC, c, n);
         vec3 flatC = grassC*wg + forC*wf + cropC*wc + bareC*wb + rockC*wr; vec3 macro = textureGrad(uC, vec3(w*m, 0.), dx*m, dy*m).rgb / MEAN[0]; c *= mix(vec3(1.), macro, .3 * (1. - wb)); c = mix(flatC, c, nearW); n.xy *= nearW * 1.25;
         if (snow > .01) { vec3 sc = vec3(0.), sn = vec3(0.); lay(4., w*.2, dx*.2, dy*.2, 1., vec3(.72,.76,.82), sc, sn); c = mix(c, sc, snow); n = mix(n, sn, snow); }
@@ -97,6 +97,7 @@ export function structureMaterial() {
     `{
       float l = floor(vT.a * 255. + .5); vec3 t = vT.rgb * vT.rgb; vec2 dx = dFdx(vUvw), dy = dFdy(vUvw); vec3 c = vec3(0.), n = vec3(0.); gN = normalize(vN); float grime = .82 + .3 * noise2(vec2(vW.x + vW.z, vW.y * .35) * 1.3);
       if (l < 13.) { lay(l, vUvw, dx, dy, 1., t * (l == 10. ? .5 : .8), c, n); vec3 T = normalize(cross(vec3(0., 1., 0.), gN) + vec3(1e-4, 0., 0.)); vec3 B = cross(gN, T); gN = normalize(gN + (T * n.x + B * n.y) * .8); gR = l == 11. ? .42 : clamp(n.z, .5, 1.); c *= grime; }
+      else if (l < 13.5) { vec2 q = vUvw / vec2(.25, .082); float row = floor(q.y); q.x += mod(row, 2.) * .5; vec2 f = abs(fract(q) - .5); float fw = max(fwidth(q.x), fwidth(q.y)), m = smoothstep(.43, .47, f.x + .02) + smoothstep(.36, .44, f.y), sharp = smoothstep(1.1, .35, fw); float v = hash2(ivec2(floor(q.x), row) + ivec2(floor(vW.xz * .2))); vec3 bk = t * (.62 + .5 * v) ; bk = mix(bk, t * vec3(.62, .5, .46), step(.86, v) * .6); c = mix(t * .84, mix(bk, vec3(.3, .28, .25), min(m, 1.) * .75), sharp) * grime; gR = .92; }
       else if (l < 20.5) { vec2 g = abs(vUvw - .5); float bar = max(smoothstep(.026, .012, g.x), smoothstep(.02, .008, abs(vUvw.y - .68))) + smoothstep(.455, .475, max(g.x, g.y)); ivec3 wk = ivec3(floor(vW * .55)); float cu = hash2(ivec2(wk.x + wk.y * 7, wk.z)); vec3 room = cu < .3 ? vec3(.16,.12,.09) : cu < .42 ? vec3(.12,.16,.15) : t * .45; room = mix(room, room * .35, step(.5, vUvw.y) * step(cu, .42) * .5); c = mix(room, vec3(.42,.4,.36), min(bar, 1.)); gR = mix(.2, .7, min(bar, 1.)); float lit = step(.45, hash2(ivec2(floor(vW * .7).xz) + int(vW.y * .4))); gE = vec3(1., .62, .27) * uNight * lit * 2.2; }
       else if (l < 21.5) { c = t; gR = .6; }
       else { c = texture2D(uSigns, vUvw).rgb; gR = .5; gE = c * uNight * .5; }
