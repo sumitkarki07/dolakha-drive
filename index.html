@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dolakha Drive</title>
+<meta name="claude:search" content="A 3D driving simulator through the real roads of Dolakha, Nepal. The player drives a boxy Bolero-style jeep between Charikot, Kuri, Kalinchowk, Mainapokhari, Singati and Jiri with steering wheel, keyboard, tilt or gamepad controls. Realistic Himalayan terrain, local buses, folk music radio and GPS. Also: Nepal offroad jeep game, mountain driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#10231f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<main id="menu">
+  <div class="title"><p class="np">दोलखा ड्राइभ</p><h1>Dolakha Drive</h1><p>Real roads. Real hills. One stubborn jeep.</p></div>
+  <div class="panel">
+    <div id="load"><div class="bar"><i id="bar"></i></div><span id="loadmsg">Loading Dolakha…</span></div>
+    <div id="opts" hidden>
+      <h2>Start from</h2><div class="chips" id="starts"></div>
+      <h2>Weather and time</h2><div class="chips" id="times"></div>
+      <h2>Graphics</h2><div class="chips" id="quals"></div>
+      <button id="go" class="go">Drive <b>हिँडौं</b></button>
+    </div>
+  </div>
+  <p class="credit" id="credit"></p>
+</main>
+<div id="hud" hidden>
+  <div class="tl"><canvas id="mini" width="360" height="360" aria-label="Mini map"></canvas><button id="gps" class="gps"><span id="gpsname">Choose destination</span><b id="gpsd"></b></button></div>
+  <div class="tr"><button id="bradio" aria-label="Car stereo"><span class="note">♪</span><span id="song">Radio off</span></button><button id="bmenu" aria-label="Menu">Menu</button></div>
+  <div id="toast" aria-live="polite"><b></b><span></span></div>
+  <div id="tip"></div>
+  <div class="dash"><div class="spd"><b id="kmh">0</b><span>km/h</span></div><div class="gear"><b id="gear">1</b><i><u id="rpm"></u></i></div><button id="mode">2H</button><div class="info"><span id="alt">0 m</span><span id="surf">Asphalt</span></div></div>
+  <div id="touch">
+    <div id="wheel"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="#14171a" stroke-width="22"/><circle cx="100" cy="100" r="86" fill="none" stroke="#fff3" stroke-width="2"/><path d="M22 92h156l-46 26q-6 44-14 62h-36q-8-18-14-62z" fill="#14171a"/><circle cx="100" cy="104" r="24" fill="#23282c" stroke="#fff3"/><rect x="95" y="8" width="10" height="14" fill="#e2542c"/></svg></div>
+    <div class="peds"><button id="phand">Hand<br>brake</button><button id="pbrk">Brake</button><button id="pgas">Gas</button></div>
+    <div class="aux"><button id="phorn">Horn</button><button id="pcam">View</button><button id="preset">Reset</button></div>
+  </div>
+</div>
+<dialog id="dlg"><div id="dlgc"></div></dialog>
+<input id="files" type="file" accept="audio/*" multiple hidden>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

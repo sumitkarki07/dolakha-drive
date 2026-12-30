@@ -1,0 +1,20 @@
+// Keyboard, on-screen steering wheel, phone tilt and gamepad (incl. USB steering wheels) in one place.
+export class Input {
+  constructor() { this.k = {}; this.t = { steer: 0, gas: 0, brk: 0, hand: 0 }; this.on = {}; this.tilt = false; this.tv = 0; this.kb = 0; this.pad = {}; this.sens = 1;
+    addEventListener('keydown', e => { if (e.repeat || document.querySelector('dialog[open]')) return; this.k[e.code] = 1; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); const m = { KeyC: 'cam', KeyR: 'reset', KeyF: 'mode', KeyM: 'map', KeyN: 'radio', KeyH: 'horn', KeyE: 'up', KeyQ: 'down', KeyL: 'lights', KeyG: 'gearbox', Escape: 'menu', KeyP: 'photo' }[e.code]; if (m) this.on[m]?.(); });
+    addEventListener('keyup', e => { this.k[e.code] = 0; }); addEventListener('blur', () => { this.k = {}; });
+    addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true }); if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+    const w = document.getElementById('wheel'); let id = null, a0 = 0, r = 0; const ang = e => { const b = w.getBoundingClientRect(); return Math.atan2(e.clientX - b.left - b.width / 2, -(e.clientY - b.top - b.height / 2)); }, show = () => { w.firstElementChild.style.transform = `rotate(${this.t.steer * -120}deg)`; };
+    w.addEventListener('pointerdown', e => { id = e.pointerId; w.setPointerCapture(id); a0 = ang(e); r = -this.t.steer * 2.09; }); w.addEventListener('pointermove', e => { if (e.pointerId !== id) return; let d = ang(e) - a0; d = Math.atan2(Math.sin(d), Math.cos(d)); a0 = ang(e); r = Math.max(-2.09, Math.min(2.09, r + d)); this.t.steer = -r / 2.09; show(); }); const up = e => { if (e.pointerId === id) id = null; }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+    this.tick = dt => { if (id === null && this.t.steer) { this.t.steer *= Math.exp(-dt * 7); if (Math.abs(this.t.steer) < .004) this.t.steer = 0; show(); } };
+    for (const [el, k] of [['pgas', 'gas'], ['pbrk', 'brk'], ['phand', 'hand']]) { const b = document.getElementById(el), set = v => e => { e.preventDefault(); this.t[k] = v; b.classList.toggle('on', !!v); }; b.addEventListener('pointerdown', set(1)); for (const x of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(x, set(0)); b.addEventListener('contextmenu', e => e.preventDefault()); }
+    addEventListener('deviceorientation', e => { if (e.gamma === null) return; const o = (screen.orientation?.angle ?? 90); this.tv = Math.max(-1, Math.min(1, (o === 90 ? e.beta : o === 270 ? -e.beta : e.gamma) / 32)); });
+  }
+  async enableTilt() { try { if (window.DeviceOrientationEvent?.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return false; this.tilt = !this.tilt; return this.tilt; } catch { return false; } }
+  read(dt, out, speed) {
+    this.tick(dt); const k = this.k, l = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0); this.kb += Math.max(-dt * 3.4, Math.min(dt * 3.4, l - this.kb)); let s = this.kb, g = k.KeyW || k.ArrowUp ? 1 : 0, b = k.KeyS || k.ArrowDown ? 1 : 0, h = k.Space ? 1 : 0;
+    if (Math.abs(this.t.steer) > .001) s = this.t.steer; else if (this.tilt && !l) s = -Math.sign(this.tv) * Math.max(0, Math.abs(this.tv) - .05) * 1.05; g = Math.max(g, this.t.gas); b = Math.max(b, this.t.brk); h = Math.max(h, this.t.hand);
+    const p = navigator.getGamepads?.()[0]; if (p) { const x = p.axes[0] || 0; if (Math.abs(x) > .07) s = -Math.sign(x) * ((Math.abs(x) - .07) / .93) ** 1.4; g = Math.max(g, p.buttons[7]?.value || 0); b = Math.max(b, p.buttons[6]?.value || 0); h = Math.max(h, p.buttons[0]?.value || 0); [[1, 'reset'], [2, 'horn'], [3, 'cam'], [12, 'mode'], [4, 'down'], [5, 'up'], [9, 'menu'], [8, 'map']].forEach(([i, a]) => { const d = p.buttons[i]?.pressed; if (d && !this.pad[i]) this.on[a]?.(); this.pad[i] = d; }); }
+    out.steer = Math.max(-1, Math.min(1, s)); out.throttle = g; out.brake = b; out.hand = h;
+  }
+}
